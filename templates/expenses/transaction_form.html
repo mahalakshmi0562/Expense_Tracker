@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+{{ heading }}
+{% endblock %}
+
+{% block extra_css %}
+{% if is_credit %}
+<link rel="stylesheet" href="{% static 'css/credit.css' %}">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+{% if is_credit %}
+
+<div class="credit-page">
+
+    <div class="credit-heading">
+        <div>
+            <span class="eyebrow">MONEY MANAGER</span>
+            <h1>Add Credit</h1>
+            <p>Record the money you received.</p>
+        </div>
+
+        <a href="{% url 'transactions' %}" class="outline-btn">
+            ← Back
+        </a>
+    </div>
+
+    <div class="credit-form-card">
+
+        <div class="credit-form-header">
+            <div class="credit-icon">↗</div>
+            <div>
+                <h2>Credit Details</h2>
+                <p>Enter your income information below.</p>
+            </div>
+        </div>
+
+        <form method="POST" class="credit-data-form">
+            {% csrf_token %}
+
+            <div class="credit-amount-box">
+                <label for="{{ form.amount.id_for_label }}">
+                    Credit Amount
+                </label>
+
+                <div class="credit-amount-input">
+                    <span id="creditCurrencySymbol">₹</span>
+                    {{ form.amount }}
+                </div>
+
+                {{ form.amount.errors }}
+            </div>
+
+            <div class="credit-fields-grid">
+
+                <div class="field-group">
+                    <label for="{{ form.date.id_for_label }}">
+                        Date
+                    </label>
+                    {{ form.date }}
+                    {{ form.date.errors }}
+                </div>
+
+                <div class="field-group">
+                    <label for="{{ form.payment_method.id_for_label }}">
+                        Payment Method
+                    </label>
+                    {{ form.payment_method }}
+                    {{ form.payment_method.errors }}
+                </div>
+
+                <div class="field-group full-width">
+                    <label for="{{ form.description.id_for_label }}">
+                        Description
+                    </label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+
+            </div>
+
+            <div class="credit-form-actions">
+                <button type="submit" class="credit-save-btn">
+                    Save Credit
+                </button>
+
+                <a href="{% url 'transactions' %}" class="credit-cancel-btn">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="dashboard-heading">
+    <div>
+        <span class="eyebrow">MONEY MANAGER</span>
+        <h1>{{ heading }}</h1>
+        <p class="muted">Enter your transaction details below.</p>
+    </div>
+
+    <a class="outline-btn" href="{% url 'transactions' %}">
+        ← Back
+    </a>
+</div>
+
+<div class="panel form-panel">
+
+    <form method="POST" class="data-form">
+    {% csrf_token %}
+
+    <input type="hidden" name="transaction_type" value="expense">
+
+        {% for field in form %}
+        {% if field.name != "transaction_type" %}
+        <div class="field-group">
+
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+
+            {{ field }}
+
+            {% if field.errors %}
+            <small class="field-error">
+                {{ field.errors|striptags }}
+            </small>
+            {% endif %}
+
+            {% if field.help_text %}
+            <small class="muted">{{ field.help_text }}</small>
+            {% endif %}
+
+        </div>
+        {% endif %}
+        {% endfor %}
+
+        <div class="form-buttons">
+            <button type="submit" class="primary-btn">
+                Save Expense
+            </button>
+
+            <a class="outline-btn" href="{% url 'transactions' %}">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

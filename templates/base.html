@@ -1,0 +1,178 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ request.session.language|default:'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Expense Aware{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/chatbot.css' %}">
+    {% block extra_css %}{% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+        onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';">
+    </script>
+
+    <script defer src="{% static 'js/app.js' %}"></script>
+</head>
+
+<body
+    data-language="{{ request.session.language|default:'en' }}"
+    data-currency="{{ request.session.currency|default:'INR' }}"
+>
+
+<!-- Floating Chatbot Button -->
+<button id="chatbot-toggle" class="chatbot-toggle"
+        aria-label="Open chatbot"
+        data-i18n-attr="aria-label:Open chatbot">
+    🤖
+</button>
+
+<!-- Chatbot Window -->
+<div id="chatbot-window" class="chatbot-window">
+
+    <div class="chatbot-header">
+        <div>
+            <strong data-i18n="Expense Assistant">Expense Assistant 🤖</strong>
+            <small data-i18n="Ask me about your expenses!">
+                Ask me about your expenses!
+            </small>
+        </div>
+
+        <button id="chatbot-close"
+                aria-label="Close chatbot"
+                data-i18n-attr="aria-label:Close chatbot">
+            ×
+        </button>
+    </div>
+
+    <div id="chatbot-messages" class="chatbot-messages">
+        <div class="bot-message"
+             data-i18n="Hello! 👋 Welcome to Expense Tracker. How can I help you today?">
+            Hello! 👋 Welcome to Expense Tracker.
+            How can I help you today?
+        </div>
+    </div>
+
+    <form id="chatbot-form" class="chatbot-form">
+        {% csrf_token %}
+
+        <input
+            type="text"
+            id="chatbot-input"
+            placeholder="Type your message..."
+            data-i18n-attr="placeholder:Type your message..."
+            autocomplete="off"
+            required
+        >
+
+        <button type="submit">➤</button>
+    </form>
+</div>
+
+{% if user.is_authenticated %}
+
+<div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+
+        <a class="brand" href="{% url 'dashboard' %}">
+            <span class="brand-mark">◉</span>
+            <span>EXPENSE<br><b>AWARE</b></span>
+        </a>
+
+        <div class="side-label" data-i18n="MENU">MENU</div>
+
+        <a class="side-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+           href="{% url 'dashboard' %}">
+            ▦ <span data-i18n="Dashboard">Dashboard</span>
+        </a>
+
+        <div class="side-label" data-i18n="PAGES">PAGES</div>
+
+        <a class="side-link" href="{% url 'transactions' %}">
+            ▤ <span data-i18n="Expenses">Expenses</span>
+        </a>
+
+        <a class="side-sub" href="{% url 'transactions' %}?type=expense"
+           data-i18n="All Expenses">
+            All Expenses
+        </a>
+
+        <div class="side-label" data-i18n="PROJECTS">PROJECTS</div>
+
+        <a class="side-link" href="{% url 'projects' %}">
+            ● <span data-i18n="My Projects">My Projects</span>
+        </a>
+
+        <a class="side-link" href="{% url 'add_transaction' %}?type=credit">
+            ＋ <span data-i18n="Add Credit">Add Credit</span>
+        </a>
+
+        <div class="side-label" data-i18n="MANAGE">MANAGE</div>
+
+        <a class="side-link" href="{% url 'budget' %}">
+            ▣ <span data-i18n="Budget">Budget</span>
+        </a>
+
+        <a class="side-link" href="{% url 'settings' %}">
+            ⚙ <span data-i18n="Settings">Settings</span>
+        </a>
+
+        <form class="logout-form" method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="side-link logout-button" type="submit">
+                ⇥ <span data-i18n="Logout">Logout</span>
+            </button>
+        </form>
+
+        <div class="sidebar-bottom">
+            <span data-i18n="Manage your money">Manage your money</span><br>
+            <b data-i18n="with confidence.">with confidence.</b>
+        </div>
+
+    </aside>
+
+    <main class="main-area">
+
+        <header class="topbar">
+
+            <button class="menu-toggle" id="menuToggle">☰</button>
+
+            <div class="top-actions">
+                <a class="avatar" href="{% url 'settings' %}">
+                    {{ user.first_name|default:user.username|first|upper }}
+                </a>
+
+                <span>{{ user.first_name|default:user.username }}</span>
+            </div>
+
+        </header>
+
+        <section class="page-content">
+
+            {% for message in messages %}
+                <div class="message {{ message.tags }}"
+                     data-i18n="{{ message }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            {% block content %}{% endblock %}
+
+        </section>
+
+    </main>
+
+</div>
+
+{% else %}
+
+    {% block auth_content %}{% endblock %}
+
+{% endif %}
+
+</body>
+</html>

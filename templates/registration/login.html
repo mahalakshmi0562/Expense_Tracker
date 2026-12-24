@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Login | Expense Aware{% endblock %}
+{% block auth_content %}
+<div class="auth-page">
+    <div class="auth-art">
+        <div class="auth-brand">◉ EXPENSE <b>AWARE</b></div>
+        <div class="auth-art-content"><div class="orb orb-one"></div>
+        <div class="orb orb-two"></div>
+        <div class="auth-illustration">₹</div>
+        <h1>Take control of<br>your money.</h1>
+        <p>Track expenses, manage budgets and build better money habits.</p>
+    </div>
+    <div class="auth-foot">SMARTER SPENDING STARTS HERE</div>
+</div>
+<div class="auth-panel">
+    <div class="auth-box">
+        <div class="mobile-brand">◉ EXPENSE AWARE</div>
+        <span class="eyebrow">WELCOME BACK</span>
+        <h2>Sign in to your account</h2>
+        <p class="muted">Enter your details to continue to your dashboard.</p>
+{% for message in messages %}
+<div class="message {{ message.tags }}">
+    {{ message }}
+</div>
+{% endfor %}
+{% if error %}
+<div class="message error">
+    {{ error }}
+</div>
+{% endif %}
+<form method="post">
+    {% csrf_token %}
+    <label>Username or email</label>
+    <input name="username" type="text" placeholder="Enter username or email" required autofocus>
+    <label>Password</label>
+    <div class="password-wrap">
+        <input id="password" name="password" type="password" placeholder="Enter password" required>
+        <button type="button" class="eye-btn" data-toggle-password="password" aria-label="Show password">◉</button>
+    </div>
+    <div class="form-meta">
+    <label class="remember">
+        <input type="checkbox" name="remember">
+        Remember me
+    </label>
+
+    <a href="{% url 'forgot_password' %}">
+        Forgot Password?
+    </a>
+</div>
+    <button class="primary-btn full-btn">Sign In <span>→</span></button>
+</form>
+<p class="auth-switch">Don't have an account? <a href="{% url 'register' %}">Create account</a></p>
+</div>
+</div>
+</div>
+{% endblock %}

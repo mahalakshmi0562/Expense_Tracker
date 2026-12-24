@@ -1,0 +1,148 @@
+
+{% extends "base.html" %}
+
+{% block title %}Transactions{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-heading">
+    <div>
+        <span class="eyebrow">ACTIVITY</span>
+        <h1>Transactions</h1>
+        <p class="muted">Manage your expenses and income in one place.</p>
+    </div>
+
+    <div class="heading-actions">
+        <a class="outline-btn" href="{% url 'add_transaction' %}?type=credit">
+            + Add Credit
+        </a>
+
+        <a class="primary-btn" href="{% url 'add_transaction' %}?type=expense">
+            + Add Expense
+        </a>
+    </div>
+</div>
+
+<div class="panel">
+
+    <div class="filter-row">
+        <div class="filter-tabs">
+            <a class="{% if not kind %}selected{% endif %}"
+               href="{% url 'transactions' %}">All</a>
+
+            <a class="{% if kind == 'expense' %}selected{% endif %}"
+               href="?type=expense">Expenses</a>
+
+            <a class="{% if kind == 'credit' %}selected{% endif %}"
+               href="?type=credit">Credits</a>
+        </div>
+    </div>
+
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.date|date:"d M Y" }}</td>
+
+                    <td>
+                        <b>{{ item.title }}</b>
+                        <small class="table-sub">{{ item.description }}</small>
+                    </td>
+
+                    <td>{{ item.category }}</td>
+
+                    <td>
+                        <span class="type-tag {{ item.transaction_type }}">
+                            {{ item.get_transaction_type_display }}
+                        </span>
+                    </td>
+
+                    <td class="money" data-inr="{{ item.amount }}">
+                        ₹{{ item.amount|floatformat:2 }}
+                    </td>
+
+                    <td class="actions-cell">
+
+                        <a href="{% url 'edit_transaction' item.pk %}">
+                            Edit
+                        </a>
+
+                        <button
+                            type="button"
+                            class="delete-link"
+                            data-delete-url="{% url 'delete_transaction' item.pk %}"
+                            data-delete-title="{{ item.title }}"
+                        >
+                            Delete
+                        </button>
+
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        No transactions yet. Add your first expense or credit.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<!-- DELETE CONFIRMATION POPUP -->
+
+<dialog id="deleteConfirmModal" class="delete-modal">
+
+    <div class="delete-modal-content">
+
+        <div class="delete-icon">!</div>
+
+        <h2>Confirm Delete</h2>
+
+        <p>Are you sure you want to delete this transaction?</p>
+
+        <p class="delete-item-name" id="deleteItemName"></p>
+
+        <small>This action cannot be undone.</small>
+
+        <form method="POST" id="confirmDeleteForm">
+            {% csrf_token %}
+
+            <div class="delete-modal-actions">
+
+                <button
+                    type="button"
+                    id="cancelDelete"
+                    class="cancel-delete-btn">
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="confirm-delete-btn">
+                    Yes, Delete
+                </button>
+
+            </div>
+        </form>
+
+    </div>
+
+</dialog>
+
+{% endblock %}

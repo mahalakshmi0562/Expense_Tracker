@@ -1,0 +1,196 @@
+
+{% extends "base.html" %}
+{% block title %}Dashboard | Expense Aware{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-heading">
+    <div>
+        <span class="eyebrow" data-i18n="OVERVIEW">OVERVIEW</span>
+        <h1>{{ month_label|upper }}</h1>
+        <p class="muted" data-i18n="Here is your financial snapshot for this month.">
+            Here is your financial snapshot for this month.
+        </p>
+    </div>
+
+    <div class="heading-actions">
+        <a class="outline-btn" href="{% url 'add_transaction' %}?type=credit">
+            ＋ <span data-i18n="Add Credit">Add Credit</span>
+        </a>
+        <a class="primary-btn" href="{% url 'add_transaction' %}?type=expense">
+            ＋ <span data-i18n="Add Expense">Add Expense</span>
+        </a>
+    </div>
+</div>
+
+<div class="summary-grid">
+
+    <article class="summary-card">
+        <div class="card-top">
+            <span data-i18n="Expenses">Expenses</span>
+            <span class="card-icon pink">↗</span>
+        </div>
+        <div class="amount money" data-inr="{{ expenses_total }}">
+            ₹{{ expenses_total|floatformat:2 }}
+        </div>
+        <a href="{% url 'transactions' %}?type=expense">
+            <span data-i18n="See all expenses">See all expenses</span> →
+        </a>
+    </article>
+
+    <article class="summary-card">
+        <div class="card-top">
+            <span data-i18n="Credits">Credits</span>
+            <span class="card-icon blue">↙</span>
+        </div>
+        <div class="amount money" data-inr="{{ credits_total }}">
+            ₹{{ credits_total|floatformat:2 }}
+        </div>
+        <a href="{% url 'transactions' %}?type=credit">
+            <span data-i18n="See all credits">See all credits</span> →
+        </a>
+    </article>
+
+    <article class="summary-card">
+        <div class="card-top">
+            <span data-i18n="Monthly Budget">Monthly Budget</span>
+            <span class="card-icon purple">▣</span>
+        </div>
+        <div class="amount money" data-inr="{{ budget_amount }}">
+            ₹{{ budget_amount|floatformat:2 }}
+        </div>
+        <a href="{% url 'budget' %}">
+            <span data-i18n="Manage budget">Manage budget</span> →
+        </a>
+    </article>
+
+    <article class="summary-card">
+        <div class="card-top">
+            <span data-i18n="Remaining Balance">Remaining Balance</span>
+            <span class="card-icon cyan">⌁</span>
+        </div>
+        <div class="amount money {% if remaining < 0 %}negative{% else %}positive{% endif %}"
+             data-inr="{{ remaining }}">
+            ₹{{ remaining|floatformat:2 }}
+        </div>
+        <a href="{% url 'budget' %}">
+            <span data-i18n="View budget">View budget</span> →
+        </a>
+    </article>
+
+</div>
+
+<div class="dashboard-grid">
+
+    <section class="panel trend-panel">
+        <div class="panel-heading">
+            <div>
+                <h3 data-i18n="Monthly Trend">Monthly Trend</h3>
+                <p class="muted" data-i18n="Expense overview across the year">
+                    Expense overview across the year
+                </p>
+            </div>
+            <span class="tiny-pill">{{ today.year }}</span>
+        </div>
+        <div class="chart-wrap">
+            <canvas id="trendChart"></canvas>
+        </div>
+    </section>
+
+    <section class="panel category-panel">
+        <div class="panel-heading">
+            <div>
+                <h3 data-i18n="Category Spend">Category Spend</h3>
+                <p class="muted" data-i18n="Where your money goes">
+                    Where your money goes
+                </p>
+            </div>
+        </div>
+        <div class="donut-wrap">
+            <canvas id="categoryChart"></canvas>
+        </div>
+        <div id="categoryLegend" class="category-legend"></div>
+    </section>
+
+    <section class="panel table-panel">
+        <div class="panel-heading">
+            <div>
+                <h3 data-i18n="Expense Category">Expense Category</h3>
+                <p class="muted" data-i18n="Monthly category breakdown">
+                    Monthly category breakdown
+                </p>
+            </div>
+            <a href="{% url 'transactions' %}" class="text-link">
+                <span data-i18n="View all">View all</span> →
+            </a>
+        </div>
+
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-i18n="Category">Category</th>
+                        <th data-i18n="This month">This month</th>
+                        <th data-i18n="Budget">Budget</th>
+                        <th data-i18n="Budget left">Budget left</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for name, value in category_rows %}
+                    <tr>
+                        <td>{{ name }}</td>
+                        <td>{{ value }}</td>
+                        <td>—</td>
+                        <td>—</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td data-i18n="Housing">Housing</td>
+                        <td colspan="3" class="muted"
+                            data-i18n="Add expenses to see your category breakdown.">
+                            Add expenses to see your category breakdown.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel largest-panel">
+        <div class="panel-heading">
+            <div>
+                <h3 data-i18n="Largest Expenses">Largest Expenses</h3>
+                <p class="muted" data-i18n="Your highest spending this month">
+                    Your highest spending this month
+                </p>
+            </div>
+            <a href="{% url 'transactions' %}?type=expense" class="text-link">
+                <span data-i18n="See all">See all</span> →
+            </a>
+        </div>
+
+        {% for item in largest %}
+        <div class="largest-item">
+            <div class="category-symbol">₹</div>
+            <div class="largest-info">
+                <b>{{ item.title }}</b>
+                <small>{{ item.category }} · {{ item.date|date:"d/m/Y" }}</small>
+            </div>
+            <strong class="money" data-inr="{{ item.amount }}">
+                ₹{{ item.amount|floatformat:2 }}
+            </strong>
+        </div>
+        {% empty %}
+        <p class="empty-state" data-i18n="No expenses recorded this month.">
+            No expenses recorded this month.
+        </p>
+        {% endfor %}
+    </section>
+
+</div>
+
+{{ categories_json|json_script:"category-data" }}
+{{ monthly_json|json_script:"monthly-data" }}
+
+{% endblock %}

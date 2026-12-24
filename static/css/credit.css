@@ -1,0 +1,221 @@
+
+/* ADD CREDIT PAGE */
+
+.credit-page {
+    max-width: 850px;
+    margin: 15px auto;
+}
+
+.credit-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+
+.credit-heading h1 {
+    font-size: 28px;
+    margin: 8px 0;
+    color: #20243a;
+}
+
+.credit-heading p {
+    color: #8b91a4;
+    margin: 0;
+    font-size: 13px;
+}
+
+.credit-form-card {
+    background: #fff;
+    border: 1px solid #e8eee9;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.04);
+}
+
+.credit-form-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #eee;
+}
+
+.credit-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #e7f7ed;
+    color: #159447;
+    display: grid;
+    place-items: center;
+    font-size: 27px;
+}
+
+.credit-form-header h2 {
+    margin: 0 0 5px;
+    font-size: 19px;
+}
+
+.credit-form-header p {
+    margin: 0;
+    color: #888;
+    font-size: 12px;
+}
+
+/* Amount */
+
+.credit-amount-box {
+    background: #f1faf4;
+    border: 1px solid #d8efdf;
+    border-radius: 13px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.credit-amount-box label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.credit-amount-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.credit-amount-input span {
+    color: #159447;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.credit-amount-input input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 26px;
+    font-weight: 700;
+    color: #222;
+}
+
+/* Form fields */
+
+.credit-fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+.credit-fields-grid .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.credit-fields-grid .full-width {
+    grid-column: 1 / -1;
+}
+
+.credit-fields-grid label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #4d566b;
+}
+
+.credit-fields-grid input,
+.credit-fields-grid select,
+.credit-fields-grid textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #e3e7ef;
+    border-radius: 8px;
+    background: #fff;
+    color: #343b50;
+    outline: none;
+    font-size: 13px;
+}
+
+.credit-fields-grid input:focus,
+.credit-fields-grid select:focus,
+.credit-fields-grid textarea:focus {
+    border-color: #159447;
+    box-shadow: 0 0 0 3px rgba(21,148,71,.10);
+}
+
+.credit-fields-grid textarea {
+    resize: vertical;
+}
+
+/* Buttons */
+
+.credit-form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.credit-save-btn,
+.credit-cancel-btn {
+    padding: 13px 25px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+}
+
+.credit-save-btn {
+    background: #159447;
+    color: #fff;
+    border: none;
+}
+
+.credit-save-btn:hover {
+    background: #107a39;
+}
+
+.credit-cancel-btn {
+    background: #f1f3f5;
+    color: #444;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .credit-page {
+        margin: 5px auto;
+    }
+
+    .credit-heading h1 {
+        font-size: 23px;
+    }
+
+    .credit-form-card {
+        padding: 18px;
+    }
+
+    .credit-fields-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .credit-fields-grid .full-width {
+        grid-column: auto;
+    }
+
+    .credit-form-actions {
+        flex-direction: column;
+    }
+
+    .credit-save-btn,
+    .credit-cancel-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

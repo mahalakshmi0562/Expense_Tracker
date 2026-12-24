@@ -1,0 +1,122 @@
+
+{% extends "base.html" %}
+
+{% block title %}Verify OTP{% endblock %}
+
+{% block auth_content %}
+
+<div class="auth-page">
+    <div class="auth-panel">
+        <div class="auth-box">
+
+            <h2>Verify Your OTP</h2>
+
+            <p class="muted">
+                Enter the 6-digit OTP sent to your registered email.
+            </p>
+
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            <div style="background:#eff6ff; padding:15px;
+                        border-radius:10px; text-align:center;
+                        margin:20px 0;">
+
+                <p style="margin:0 0 8px; color:#475569;">
+                    OTP expires in
+                </p>
+
+                <h2 id="timer"
+                    style="color:#2563eb; margin:0; font-size:30px;">
+                    05:00
+                </h2>
+
+                <p id="timer-message"
+                   style="color:#64748b; font-size:13px;">
+                    Please verify before the timer ends.
+                </p>
+
+            </div>
+
+            <form method="POST" id="otp-form">
+                {% csrf_token %}
+
+                <label>Enter OTP</label>
+
+                <input
+                    type="text"
+                    name="otp"
+                    placeholder="Enter 6-digit OTP"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    inputmode="numeric"
+                    required
+                    id="otp-input"
+                >
+
+                <button type="submit"
+                        class="primary-btn full-btn"
+                        id="verify-btn">
+                    Verify OTP
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Didn't receive OTP?
+                <a href="{% url 'forgot_password' %}">
+                    Resend OTP
+                </a>
+            </p>
+
+        </div>
+    </div>
+</div>
+
+{{ remaining_seconds|json_script:"otp-time" }}
+
+<script>
+    let remainingSeconds = Number(
+        JSON.parse(document.getElementById("otp-time").textContent)
+    );
+
+    const timer = document.getElementById("timer");
+    const timerMessage = document.getElementById("timer-message");
+    const otpInput = document.getElementById("otp-input");
+    const verifyBtn = document.getElementById("verify-btn");
+
+    function updateTimer() {
+
+        if (remainingSeconds <= 0) {
+
+            timer.textContent = "00:00";
+            timer.style.color = "#dc2626";
+
+            timerMessage.textContent =
+                "OTP expired! Please request a new OTP.";
+
+            otpInput.disabled = true;
+            verifyBtn.disabled = true;
+
+            return;
+        }
+
+        const minutes = Math.floor(remainingSeconds / 60);
+        const seconds = remainingSeconds % 60;
+
+        timer.textContent =
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+
+        remainingSeconds--;
+
+        setTimeout(updateTimer, 1000);
+    }
+
+    updateTimer();
+</script>
+
+{% endblock %}

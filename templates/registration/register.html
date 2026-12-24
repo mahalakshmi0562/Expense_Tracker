@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Create account | Expense Aware{% endblock %}
+{% block auth_content %}
+<div class="auth-page"><div class="auth-art"><div class="auth-brand">◉ EXPENSE <b>AWARE</b></div><div class="auth-art-content"><div class="auth-illustration">＋</div><h1>Your financial<br>journey starts here.</h1><p>Create an account and make every rupee count.</p></div><div class="auth-foot">PLAN • TRACK • GROW</div></div><div class="auth-panel"><div class="auth-box"><div class="mobile-brand">◉ EXPENSE AWARE</div><span class="eyebrow">GET STARTED</span><h2>Create your account</h2><p class="muted">Register to access your personal expense dashboard.</p>
+<form method="post">{% csrf_token %}
+{% for field in form %}<label>{{ field.label }}</label>{{ field }}{% if field.errors %}<small class="field-error">{{ field.errors|striptags }}</small>{% endif %}{% endfor %}
+<button class="primary-btn full-btn">Create Account <span>→</span></button></form><p class="auth-switch">Already registered? <a href="{% url 'login' %}">Sign in</a></p></div></div></div>
+{% endblock %}

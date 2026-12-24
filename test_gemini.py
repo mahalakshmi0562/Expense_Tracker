@@ -1,0 +1,27 @@
+
+import os
+from dotenv import load_dotenv
+from google import genai
+
+load_dotenv()
+
+api_key = os.getenv("GEMINI_API_KEY")
+
+if not api_key:
+    print("ERROR: Gemini API key not found in .env")
+else:
+    try:
+        client = genai.Client(api_key=api_key)
+
+        response = client.models.generate_content(
+            model="gemini-3.8-flash",
+            contents="Say hello in one sentence."
+        )
+
+        print("SUCCESS!")
+        print(response.text)
+
+        client.close()
+
+    except Exception as e:
+        print("GEMINI ERROR:", repr(e))
